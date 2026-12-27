@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SurfaceMaterialResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_material_resource.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+surface_type = 5
+display_name = "Black Ice"
+base_mu_long = 0.16
+base_mu_lat = 0.14
+rolling_resistance = 0.01
+viscous_drag_coeff = 0.0
+lateral_rut_pull = 0.0
+hydroplane_susceptibility = 0.0
+peak_slip_angle_scale = 0.62
+slip_falloff = 0.55
+fluid_depth_m = 0.0
+debug_color = Color(0.11, 0.14, 0.19, 1)

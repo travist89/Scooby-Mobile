@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CarPartResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/car_part_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/suspension_spec_resource.gd" id="2"]
+
+[sub_resource type="Resource" id="Susp_lift"]
+script = ExtResource("2")
+spring_rate_n_m = 25500.0
+bump_damping_ns_m = 3000.0
+rebound_damping_ns_m = 4000.0
+rest_length_m = 0.465
+max_travel_m = 0.27
+ride_height_delta_mm = 45.0
+anti_roll_stiffness = 8500.0
+recommended_tags = Array[StringName]([&"spacer:trailing_arm"])
+
+[resource]
+script = ExtResource("1")
+id = &"struts_timberline_lift"
+display_name = "Timberline Lift Struts (+45mm)"
+slot = 12
+era_years = "2002-2008"
+flavor_notes = "Bolt-on crossover struts for instant trail clearance. Pair with trailing-arm spacers unless you love rubbing the rear wheel well."
+street_value_usd = 320
+mass_kg = 26.0
+socket_size_mm = 17
+fastener_count = 12
+torque_spec_nm = 115.0
+magnetic_tray_group = &"struts"
+compatible_chassis = Array[int]([0, 1, 2, 4])
+provides_tags = Array[StringName]([&"struts:timberline_lift"])
+suspension_spec = SubResource("Susp_lift")

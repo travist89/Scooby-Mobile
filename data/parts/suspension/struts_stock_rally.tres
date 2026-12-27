@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CarPartResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/car_part_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/suspension_spec_resource.gd" id="2"]
+
+[sub_resource type="Resource" id="Susp_stock"]
+script = ExtResource("2")
+spring_rate_n_m = 30000.0
+bump_damping_ns_m = 3400.0
+rebound_damping_ns_m = 4600.0
+rest_length_m = 0.4
+max_travel_m = 0.22
+ride_height_delta_mm = 0.0
+anti_roll_stiffness = 11500.0
+recommended_tags = Array[StringName]([])
+
+[resource]
+script = ExtResource("1")
+id = &"struts_stock_rally"
+display_name = "Stock Street/Rally Struts"
+slot = 12
+era_years = "1994-2005"
+flavor_notes = "Factory rally-ish damping with a little 200k-mile bounce. Tight on asphalt, bottoms out on big Hwy 20 potholes."
+street_value_usd = 240
+mass_kg = 24.0
+socket_size_mm = 17
+fastener_count = 12
+torque_spec_nm = 115.0
+magnetic_tray_group = &"struts"
+compatible_chassis = Array[int]([0, 1, 3])
+provides_tags = Array[StringName]([&"struts:stock"])
+suspension_spec = SubResource("Susp_stock")

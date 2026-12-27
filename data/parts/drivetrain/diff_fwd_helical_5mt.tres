@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CarPartResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/car_part_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="2"]
+
+[sub_resource type="Resource" id="Drivetrain_fwd"]
+script = ExtResource("2")
+drive_layout = 1
+diff_type = 3
+front_final_drive = 4.25
+transfer_drop_ratio = 1.0
+rear_final_drive = 0.0
+diff_housing = 0
+axle_interface = 0
+base_torque_split_front = 1.0
+viscous_locking_coeff = 22.0
+max_lock_torque_nm = 340.0
+front_lsd_bias_ratio = 2.6
+rear_lsd_bias_ratio = 1.0
+active_lock_controllable = false
+unlock_on_handbrake = false
+torque_steer_factor = 0.24
+
+[resource]
+script = ExtResource("1")
+id = &"trans_fwd_helical_5mt"
+display_name = "Compact 5MT FWD (Helical LSD)"
+slot = 3
+era_years = "1994-2004"
+flavor_notes = "Crisp close-ratio FWD transaxle with a front helical diff. Pulls hard out of hairpin turns — watch the wheel tug under boost or wet puddles."
+street_value_usd = 720
+mass_kg = 46.0
+requires_hoist = true
+socket_size_mm = 14
+fastener_count = 6
+torque_spec_nm = 48.0
+magnetic_tray_group = &"bellhousing"
+compatible_chassis = Array[int]([3])
+provides_tags = Array[StringName]([&"trans:fwd_5mt", &"diff:helical"])
+drivetrain_spec = SubResource("Drivetrain_fwd")

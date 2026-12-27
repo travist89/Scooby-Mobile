@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CarPartResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/car_part_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/tire_compound_resource.gd" id="2"]
+
+[sub_resource type="Resource" id="TireSpec_summer"]
+script = ExtResource("2")
+compound_id = &"summer"
+display_name = "GripMax Summer"
+radius_m = 0.325
+width_m = 0.225
+grip_dry = 1.06
+grip_wet = 0.78
+grip_slush = 0.42
+grip_mud = 0.38
+grip_snow = 0.32
+grip_ice = 0.45
+peak_slip_ratio = 0.13
+peak_slip_angle_deg = 8.0
+tread_void_ratio = 0.22
+hydroplane_speed_mps = 14.5
+sidewall_color = Color(0.95, 0.3, 0.18, 1)
+
+[resource]
+script = ExtResource("1")
+id = &"tire_gripmax_summer"
+display_name = "GripMax Summer (225/45)"
+slot = 15
+era_years = "1994-2007"
+flavor_notes = "Deadly on dry twisties down Pleasant Valley Rd. Turns into curling stones the second frost hits Hwy 20."
+street_value_usd = 580
+mass_kg = 38.0
+socket_size_mm = 19
+fastener_count = 20
+torque_spec_nm = 100.0
+magnetic_tray_group = &"wheels"
+compatible_chassis = Array[int]([0, 1, 2, 3, 4])
+provides_tags = Array[StringName]([&"tire:summer"])
+tire_spec = SubResource("TireSpec_summer")

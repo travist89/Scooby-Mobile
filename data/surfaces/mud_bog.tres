@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SurfaceMaterialResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_material_resource.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+surface_type = 3
+display_name = "Mud Bog"
+base_mu_long = 0.42
+base_mu_lat = 0.34
+rolling_resistance = 0.13
+viscous_drag_coeff = 95.0
+lateral_rut_pull = 300.0
+hydroplane_susceptibility = 0.15
+peak_slip_angle_scale = 1.25
+slip_falloff = 0.2
+fluid_depth_m = 0.14
+debug_color = Color(0.39, 0.22, 0.13, 1)

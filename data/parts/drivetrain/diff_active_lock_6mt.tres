@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CarPartResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/car_part_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="2"]
+
+[sub_resource type="Resource" id="Drivetrain_acl"]
+script = ExtResource("2")
+drive_layout = 0
+diff_type = 2
+front_final_drive = 3.9
+transfer_drop_ratio = 1.0
+rear_final_drive = 3.9
+diff_housing = 2
+axle_interface = 3
+base_torque_split_front = 0.35
+viscous_locking_coeff = 48.0
+max_lock_torque_nm = 980.0
+front_lsd_bias_ratio = 2.8
+rear_lsd_bias_ratio = 3.2
+active_lock_controllable = true
+unlock_on_handbrake = true
+torque_steer_factor = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"trans_rally_6mt_acl"
+display_name = "Rally 6MT Active Lock (35:65)"
+slot = 3
+era_years = "2003-2007"
+flavor_notes = "Heavy-duty 6-speed, 35:65 planetary rear bias, electric center clutch lock, front/rear helical LSDs, and auto handbrake unlock."
+street_value_usd = 3800
+mass_kg = 98.0
+requires_hoist = true
+socket_size_mm = 17
+fastener_count = 8
+torque_spec_nm = 65.0
+magnetic_tray_group = &"bellhousing"
+compatible_chassis = Array[int]([0, 1, 2])
+provides_tags = Array[StringName]([&"trans:6mt", &"diff:active_lock", &"housing:heavy_180_ready"])
+drivetrain_spec = SubResource("Drivetrain_acl")

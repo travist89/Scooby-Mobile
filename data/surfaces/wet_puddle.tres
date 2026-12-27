@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SurfaceMaterialResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_material_resource.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+surface_type = 1
+display_name = "Wet Puddle"
+base_mu_long = 0.72
+base_mu_lat = 0.68
+rolling_resistance = 0.025
+viscous_drag_coeff = 44.0
+lateral_rut_pull = 60.0
+hydroplane_susceptibility = 1.0
+peak_slip_angle_scale = 0.92
+slip_falloff = 0.28
+fluid_depth_m = 0.048
+debug_color = Color(0.14, 0.36, 0.62, 1)

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CarPartResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/car_part_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="2"]
+
+[sub_resource type="Resource" id="Drivetrain_rwd"]
+script = ExtResource("2")
+drive_layout = 2
+diff_type = 4
+front_final_drive = 0.0
+transfer_drop_ratio = 1.0
+rear_final_drive = 3.73
+diff_housing = 2
+axle_interface = 3
+base_torque_split_front = 0.0
+viscous_locking_coeff = 44.0
+max_lock_torque_nm = 820.0
+front_lsd_bias_ratio = 1.0
+rear_lsd_bias_ratio = 3.6
+active_lock_controllable = false
+unlock_on_handbrake = false
+torque_steer_factor = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"trans_rwd_clutch_5mt"
+display_name = "Hauler 5MT RWD (2-Way Clutch LSD)"
+slot = 3
+era_years = "1992-2004"
+flavor_notes = "Solid rear axle with a snappy 2-way clutch pack. Empty pickup bed + wet pavement = instant sideways entertainment."
+street_value_usd = 880
+mass_kg = 68.0
+requires_hoist = true
+socket_size_mm = 17
+fastener_count = 8
+torque_spec_nm = 62.0
+magnetic_tray_group = &"bellhousing"
+compatible_chassis = Array[int]([4])
+provides_tags = Array[StringName]([&"trans:rwd_5mt", &"diff:clutch_2way"])
+drivetrain_spec = SubResource("Drivetrain_rwd")

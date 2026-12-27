@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CarPartResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/car_part_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/tire_compound_resource.gd" id="2"]
+
+[sub_resource type="Resource" id="TireSpec_ms"]
+script = ExtResource("2")
+compound_id = &"all_season_ms"
+display_name = "Sierra M+S All-Season"
+radius_m = 0.325
+width_m = 0.215
+grip_dry = 0.9
+grip_wet = 0.92
+grip_slush = 0.78
+grip_mud = 0.76
+grip_snow = 0.68
+grip_ice = 0.72
+peak_slip_ratio = 0.16
+peak_slip_angle_deg = 9.5
+tread_void_ratio = 0.35
+hydroplane_speed_mps = 21.0
+sidewall_color = Color(0.26, 0.62, 0.96, 1)
+
+[resource]
+script = ExtResource("1")
+id = &"tire_sierra_ms"
+display_name = "Sierra M+S All-Season (215/50)"
+slot = 15
+era_years = "1994-2007"
+flavor_notes = "The classic valley warehouse special. Good enough for rain, mud, and bragging you don't need snow tires until you hit the ditch."
+street_value_usd = 420
+mass_kg = 39.0
+socket_size_mm = 19
+fastener_count = 20
+torque_spec_nm = 100.0
+magnetic_tray_group = &"wheels"
+compatible_chassis = Array[int]([0, 1, 2, 3, 4])
+provides_tags = Array[StringName]([&"tire:all_season_ms"])
+tire_spec = SubResource("TireSpec_ms")

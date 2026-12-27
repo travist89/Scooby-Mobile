@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CarPartResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/car_part_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="2"]
+
+[sub_resource type="Resource" id="Drivetrain_viscous"]
+script = ExtResource("2")
+drive_layout = 0
+diff_type = 1
+front_final_drive = 3.9
+transfer_drop_ratio = 1.1
+rear_final_drive = 3.545
+diff_housing = 1
+axle_interface = 1
+base_torque_split_front = 0.5
+viscous_locking_coeff = 30.0
+max_lock_torque_nm = 440.0
+front_lsd_bias_ratio = 1.0
+rear_lsd_bias_ratio = 1.9
+active_lock_controllable = false
+unlock_on_handbrake = false
+torque_steer_factor = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"trans_sport_5mt_viscous"
+display_name = "Sport 5MT Viscous (1.1:1 Drop)"
+slot = 3
+era_years = "1998-2005"
+flavor_notes = "50/50 viscous center + compact viscous rear. TRAP: 3.90 front with 1.1:1 transfer drop gear demands a 3.545 rear diff!"
+street_value_usd = 650
+mass_kg = 76.0
+requires_hoist = true
+socket_size_mm = 14
+fastener_count = 8
+torque_spec_nm = 50.0
+magnetic_tray_group = &"bellhousing"
+compatible_chassis = Array[int]([0, 1, 2])
+provides_tags = Array[StringName]([&"trans:5mt", &"diff:viscous"])
+drivetrain_spec = SubResource("Drivetrain_viscous")

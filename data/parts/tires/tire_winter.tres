@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CarPartResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/car_part_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/tire_compound_resource.gd" id="2"]
+
+[sub_resource type="Resource" id="TireSpec_winter"]
+script = ExtResource("2")
+compound_id = &"winter"
+display_name = "Tahoe Frost Winter"
+radius_m = 0.325
+width_m = 0.205
+grip_dry = 0.78
+grip_wet = 0.96
+grip_slush = 1.08
+grip_mud = 1.05
+grip_snow = 1.08
+grip_ice = 1.24
+peak_slip_ratio = 0.22
+peak_slip_angle_deg = 12.0
+tread_void_ratio = 0.48
+hydroplane_speed_mps = 27.5
+sidewall_color = Color(0.88, 0.95, 1, 1)
+
+[resource]
+script = ExtResource("1")
+id = &"tire_tahoe_winter"
+display_name = "Tahoe Frost Winter (205/55)"
+slot = 15
+era_years = "1994-2007"
+flavor_notes = "Soft and squirmy on warm valley asphalt, absolute mountain powder weapon. Cuts straight through plow berms like they're not even there."
+street_value_usd = 540
+mass_kg = 40.0
+socket_size_mm = 19
+fastener_count = 20
+torque_spec_nm = 100.0
+magnetic_tray_group = &"wheels"
+compatible_chassis = Array[int]([0, 1, 2, 3, 4])
+provides_tags = Array[StringName]([&"tire:winter"])
+tire_spec = SubResource("TireSpec_winter")

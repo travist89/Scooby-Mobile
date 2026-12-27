@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SurfaceMaterialResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_material_resource.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+surface_type = 0
+display_name = "Dry Asphalt"
+base_mu_long = 1.05
+base_mu_lat = 1.08
+rolling_resistance = 0.015
+viscous_drag_coeff = 0.0
+lateral_rut_pull = 0.0
+hydroplane_susceptibility = 0.0
+peak_slip_angle_scale = 1.0
+slip_falloff = 0.18
+fluid_depth_m = 0.0
+debug_color = Color(0.26, 0.27, 0.29, 1)
