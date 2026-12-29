@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="VehiclePrototypeResource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/data/vehicle_prototype_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/engine_spec_resource.gd" id="2"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="3"]
+[ext_resource type="Script" path="res://src/data/suspension_spec_resource.gd" id="4"]
+
+[sub_resource type="Resource" id="EngineSpec_rwd_pickup"]
+script = ExtResource("2")
+peak_torque_nm = 345.0
+peak_torque_rpm = 3100.0
+redline_rpm = 5600.0
+idle_rpm = 780.0
+is_turbo = false
+boost_threshold_rpm = 0.0
+exhaust_pitch = 0.78
+
+[sub_resource type="Resource" id="DrivetrainSpec_rwd_pickup"]
+script = ExtResource("3")
+drive_layout = 2
+diff_type = 4
+front_final_drive = 0.0
+transfer_drop_ratio = 1.0
+rear_final_drive = 3.73
+diff_housing = 2
+axle_interface = 3
+base_torque_split_front = 0.0
+viscous_locking_coeff = 44.0
+max_lock_torque_nm = 780.0
+front_lsd_bias_ratio = 1.0
+rear_lsd_bias_ratio = 3.4
+active_lock_controllable = false
+unlock_on_handbrake = false
+torque_steer_factor = 0.0
+
+[sub_resource type="Resource" id="SuspensionSpec_rwd_pickup"]
+script = ExtResource("4")
+spring_rate_n_m = 33000.0
+bump_damping_ns_m = 3600.0
+rebound_damping_ns_m = 4700.0
+rest_length_m = 0.47
+max_travel_m = 0.27
+ride_height_delta_mm = 45.0
+anti_roll_stiffness = 8800.0
+recommended_tags = Array[StringName]([])
+
+[resource]
+script = ExtResource("1")
+id = &"rwd_pickup_truck"
+display_name = "Sutter Hauler '94"
+category_tag = "RWD Truck — Empty Bed"
+flavor_blurb = "Workhorse pickup with a light empty bed and 2-way clutch rear. Sideways on wet asphalt before you finish turning."
+mass_kg = 1680.0
+center_of_mass = Vector3(0, 0.06, -0.38)
+track_half_x = 0.88
+wheelbase_half_z = 1.48
+wheel_mount_y = 0.18
+max_steer_low_deg = 33.0
+max_steer_high_deg = 13.5
+aero_drag_coeff = 0.56
+countersteer_assist = 0.24
+engine_spec = SubResource("EngineSpec_rwd_pickup")
+drivetrain_spec = SubResource("DrivetrainSpec_rwd_pickup")
+suspension_spec = SubResource("SuspensionSpec_rwd_pickup")
+default_tire_idx = 1
+body_scene_path = "res://scenes/vehicles/rwd_pickup_truck_body.tscn"

@@ -122,6 +122,33 @@ func _run_live_scene_tests() -> void:
 	var main: MainM0 = packed.instantiate() as MainM0
 	root.add_child(main)
 
+	# First verify real-world Nevada City (5-mile radius) default world
+	await _step_physics(90)
+	var nc: NevadaCityWorld = main.nevada_city
+	_assert(main.active_map_id == "nevada_city", "Default active map is Nevada City (5-mile real terrain)")
+	_assert(nc.dale_npc != null, "Nevada City Salty Dale NPC initialized")
+	_assert(float(nc.manifest.get("relief_m", 0.0)) > 250.0, "Nevada City real elevation relief > 250 m (%.1f m)" % float(nc.manifest.get("relief_m", 0.0)))
+	_assert(int(nc.manifest.get("road_count", 0)) > 200, "Nevada City OSM road count > 200 (%d)" % int(nc.manifest.get("road_count", 0)))
+	_assert(int(nc.manifest.get("building_count", 0)) > 200, "Nevada City OSM building count > 200 (%d)" % int(nc.manifest.get("building_count", 0)))
+	_assert(nc.grid_size == 2049, "Nevada City v2 heightmap is 2049x2049 (%d)" % nc.grid_size)
+	_assert(nc.forest_mask.size() == 2049 * 2049, "Nevada City forest_mask.u8 loaded (%d bytes)" % nc.forest_mask.size())
+	_assert(nc.get_active_tree_count() > 15000, "Nevada City densely wooded (%d active trees > 15000)" % nc.get_active_tree_count())
+	_assert(nc.get_active_pole_count() > 30, "Nevada City utility poles placed along roads (%d poles > 30)" % nc.get_active_pole_count())
+	_assert(nc.verify_zero_trees_on_roads(), "ZERO trees placed on blocked road/building cells")
+	var nc_grounded: int = 0
+	for w in main.vehicle.wheels:
+		if w.is_grounded:
+			nc_grounded += 1
+	_assert(nc_grounded >= 3 and is_finite(main.vehicle.global_position.y), "Vehicle grounded in Downtown Nevada City (%d/4, y=%.2f)" % [nc_grounded, main.vehicle.global_position.y])
+	main.vehicle.external_control = true
+	main.vehicle.ext_throttle = 0.65
+	await _step_physics(60)
+	_assert(is_finite(main.vehicle.global_position.y) and main.vehicle.get_forward_speed_mps() > 2.0, "Vehicle drives smoothly along carved Broad Street (%.1f m/s)" % main.vehicle.get_forward_speed_mps())
+	main.vehicle.external_control = false
+	main.vehicle.ext_throttle = 0.0
+
+	# Switch to deterministic Proving Ground TestStrip for physics matrix tests
+	main.set_active_map("test_strip", true)
 	await _step_physics(80)
 
 	var v: RallyVehicle = main.vehicle
@@ -188,7 +215,7 @@ func _run_live_scene_tests() -> void:
 	v.reset_to_start(Transform3D(Basis.IDENTITY, Vector3(0.0, stock_y + 0.04, 0.0)))
 	v.ext_throttle = 1.0
 	await _step_physics(25)
-	_assert(absf(v.mass - 1060.0) < 1.0, "Minami Compact FWD sets mass to 1060 kg")
+	_assert(absf(v.mass - 1020.0) < 1.0, "Minami Compact FWD sets mass to 1020 kg")
 	_assert(is_equal_approx(v.drivetrain.front_torque_ratio, 1.0), "Minami FWD routes 100%% torque to front (ratio=%.2f)" % v.drivetrain.front_torque_ratio)
 	_assert(is_zero_approx(v.wheel_rl.applied_drive_torque) and is_zero_approx(v.wheel_rr.applied_drive_torque), "Minami FWD rear wheels receive 0 Nm drive torque")
 	_assert(absf(v.wheel_fl.applied_drive_torque) > 50.0, "Minami FWD front wheels driven under throttle")
@@ -200,7 +227,7 @@ func _run_live_scene_tests() -> void:
 	v.ext_throttle = 1.0
 	await _step_physics(25)
 	var rwd_open_rr: float = absf(v.wheel_rr.applied_drive_torque)
-	_assert(absf(v.mass - 1660.0) < 1.0, "Sutter Hauler RWD sets mass to 1660 kg")
+	_assert(absf(v.mass - 1680.0) < 1.0, "Sutter Hauler RWD sets mass to 1680 kg")
 	_assert(is_equal_approx(v.drivetrain.front_torque_ratio, 0.0), "Sutter RWD routes 100%% torque to rear (ratio=%.2f)" % v.drivetrain.front_torque_ratio)
 	_assert(is_zero_approx(v.wheel_fl.applied_drive_torque) and is_zero_approx(v.wheel_fr.applied_drive_torque), "Sutter RWD front wheels receive 0 Nm drive torque")
 
@@ -214,6 +241,95 @@ func _run_live_scene_tests() -> void:
 		"RWD 2-Way Clutch LSD sends more torque to gripping RR wheel on split-mu (%.0f Nm vs Open %.0f Nm)"
 		% [rwd_lsd_rr, rwd_open_rr]
 	)
+
+	# --- Test ALL 10 vehicle prototypes from VehicleRegistry ---
+	var all_protos: Array[VehiclePrototypeResource] = VehicleRegistry.get_all()
+	_assert(all_protos.size() == 10, "VehicleRegistry loads all 10 prototypes (%d/10)" % all_protos.size())
+	for idx in range(all_protos.size()):
+		var p: VehiclePrototypeResource = all_protos[idx]
+		v.load_prototype(idx)
+		_assert(v.brake_light_l != null and v.brake_light_r != null, "[%s] body has BrakeLightL/BrakeLightR" % p.id)
+		v.reset_to_start(Transform3D(Basis.IDENTITY, Vector3(0.0, stock_y + 0.14, 0.0)))
+		v.ext_throttle = 0.7
+		v.ext_brake = 0.0
+		v.ext_steer = 0.0
+		v.ext_handbrake = false
+		await _step_physics(25)
+		var finite_ok: bool = is_finite(v.global_position.x) and is_finite(v.global_position.y) and is_finite(v.global_position.z)
+		_assert(finite_ok, "[%s] settled/drove with finite transform" % p.id)
+		if p.drivetrain_spec != null:
+			var d_layout: int = int(p.drivetrain_spec.drive_layout)
+			var d_type: int = int(p.drivetrain_spec.diff_type)
+			if d_layout == DrivetrainSpecResource.DriveLayout.FWD:
+				_assert(is_equal_approx(v.drivetrain.front_torque_ratio, 1.0), "[%s] FWD front_torque_ratio == 1.0" % p.id)
+			elif d_layout == DrivetrainSpecResource.DriveLayout.RWD:
+				_assert(is_equal_approx(v.drivetrain.front_torque_ratio, 0.0), "[%s] RWD front_torque_ratio == 0.0" % p.id)
+			elif d_type == DrivetrainSpecResource.DiffType.ON_DEMAND_AWD:
+				_assert(v.drivetrain.front_torque_ratio > 0.52, "[%s] ON_DEMAND_AWD front-biased (%.2f > 0.52)" % [p.id, v.drivetrain.front_torque_ratio])
+			elif d_type == DrivetrainSpecResource.DiffType.LOCKED_4X4:
+				_assert(is_equal_approx(v.drivetrain.effective_center_lock, 1.0), "[%s] LOCKED_4X4 center lock == 1.0" % p.id)
+
+	# --- AWD Oversteer Stability Test (moderate cornering must NOT spin out!) ---
+	v.set_vehicle_archetype(RallyVehicle.VehicleArchetype.BOREALIS_AWD)
+	v.set_tire_preset(1)
+	v.external_control = true
+	v.reset_to_start(Transform3D(Basis.IDENTITY, Vector3(0.0, stock_y + 0.04, 0.0)))
+	v.linear_velocity = Vector3(0.0, 0.0, -18.0)
+	v.ext_throttle = 0.75
+	v.ext_brake = 0.0
+	v.ext_steer = 0.55
+	v.ext_handbrake = false
+	await _step_physics(60)
+	var awd_yaw: float = absf(v.angular_velocity.y)
+	var awd_fwd: float = v.get_forward_speed_mps()
+	_assert(awd_yaw < 1.8 and awd_fwd > 8.0, "AWD Borealis corners briskly without spinout (yaw=%.2f rad/s, fwd=%.1f m/s)" % [awd_yaw, awd_fwd])
+
+	# --- Never Get Stuck (DiRT Rally Philosophy) Tests ---
+	# Weakest combo: Minami Compact FWD Open + Summer tires dead-stopped in Mud Bog & Black Ice
+	v.set_vehicle_archetype(RallyVehicle.VehicleArchetype.MINAMI_FWD)
+	v.set_diff_preset(0) # Open diff
+	v.set_tire_preset(0) # Summer tires
+	v.external_control = true
+	v.ext_throttle = 1.0
+	v.ext_brake = 0.0
+	v.ext_steer = 0.0
+	v.ext_handbrake = false
+	v.reset_to_start(Transform3D(Basis.IDENTITY, Vector3(-4.0, stock_y + 0.05, -345.0)))
+	await _step_physics(180)
+	var mud_escape_speed: float = v.get_forward_speed_mps()
+	_assert(mud_escape_speed > 1.8, "FWD Open + Summers escapes Mud Bog cleanly (%.2f m/s > 1.8)" % mud_escape_speed)
+
+	v.reset_to_start(Transform3D(Basis.IDENTITY, Vector3(0.0, stock_y + 0.05, -575.0)))
+	await _step_physics(180)
+	var ice_escape_speed: float = v.get_forward_speed_mps()
+	_assert(ice_escape_speed > 1.0, "FWD Open + Summers accelerates on Black Ice cleanly (%.2f m/s > 1.0)" % ice_escape_speed)
+
+	# --- Audio Subsystem Tests (Kenney CC0 + 10 Distinct Vehicle Profiles) ---
+	var seen_profile_keys: Dictionary = {}
+	for p in all_protos:
+		var prof: Dictionary = VehicleAudioProfile.get_profile_for_prototype(p.id, p.engine_spec)
+		var sig: String = "%.2f_%.2f_%.2f_%.2f" % [
+			float(prof.get("firing_order", 0.0)),
+			float(prof.get("pitch_scale", 0.0)),
+			float(prof.get("uneven_pulse", 0.0)),
+			float(prof.get("gear_whine", 0.0)),
+		]
+		seen_profile_keys[sig] = true
+	_assert(seen_profile_keys.size() == 10, "All 10 vehicle audio profiles are distinct (%d/10)" % seen_profile_keys.size())
+
+	var missing_audio: int = 0
+	for path in VehicleAudioController.get_referenced_audio_paths():
+		if not ResourceLoader.exists(path) or load(path) == null:
+			missing_audio += 1
+			printerr("Missing vehicle audio: ", path)
+	for path in main.ui_audio.get_referenced_audio_paths():
+		if not ResourceLoader.exists(path) or load(path) == null:
+			missing_audio += 1
+			printerr("Missing UI audio: ", path)
+	_assert(missing_audio == 0, "All Kenney CC0 vehicle & UI .ogg clips exist and load cleanly")
+	var m1: bool = main.ui_audio.toggle_mute()
+	var m2: bool = main.ui_audio.toggle_mute()
+	_assert(m1 == true and m2 == false, "UiAudioManager.toggle_mute() toggles cleanly")
 
 	# Switch back to AWD Borealis and verify clean transforms
 	v.set_vehicle_archetype(RallyVehicle.VehicleArchetype.BOREALIS_AWD)

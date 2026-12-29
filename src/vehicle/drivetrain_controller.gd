@@ -92,11 +92,11 @@ func distribute_torque(
 					var t_sign: float = signf(total_torque_nm)
 					var t_abs: float = absf(total_torque_nm)
 
-					var usable_axle_f: float = minf(t_abs * 0.5, center_min_cap * 1.05 + 15.0)
-					var usable_axle_r: float = minf(t_abs * 0.5, center_min_cap * 1.05 + 15.0)
+					var usable_axle_f: float = minf(t_abs * 0.5, center_min_cap * 1.05 + 65.0)
+					var usable_axle_r: float = minf(t_abs * 0.5, center_min_cap * 1.05 + 65.0)
 
-					var per_f: float = minf(usable_axle_f * 0.5, minf(cap_fl, cap_fr) + 12.0) * t_sign
-					var per_r: float = minf(usable_axle_r * 0.5, minf(cap_rl, cap_rr) + 12.0) * t_sign
+					var per_f: float = minf(usable_axle_f * 0.5, minf(cap_fl, cap_fr) + 65.0) * t_sign
+					var per_r: float = minf(usable_axle_r * 0.5, minf(cap_rl, cap_rr) + 65.0) * t_sign
 
 					t_fl = per_f
 					t_fr = per_f
@@ -133,6 +133,42 @@ func distribute_torque(
 						t_rear, rl.omega, rr.omega,
 						spec.viscous_locking_coeff * 0.65, spec.max_lock_torque_nm * 0.55
 					)
+					t_rl = r_pair.x
+					t_rr = r_pair.y
+
+				DrivetrainSpecResource.DiffType.LOCKED_4X4:
+					# Part-time 4WD locked transfer case + heavy rear locker
+					effective_center_lock = 1.0
+					var t_front: float = total_torque_nm * spec.base_torque_split_front
+					var t_rear: float = total_torque_nm * (1.0 - spec.base_torque_split_front)
+					var tau_lock: float = clampf(delta_fr * 120.0, -spec.max_lock_torque_nm, spec.max_lock_torque_nm)
+					t_front -= tau_lock
+					t_rear += tau_lock
+					var f_pair: Vector2 = _split_helical_axle(t_front, cap_fl, cap_fr, maxf(spec.front_lsd_bias_ratio, 3.0))
+					var r_pair: Vector2 = _split_clutch_2way_axle(
+						t_rear, rl.omega, rr.omega,
+						cap_rl, cap_rr, maxf(spec.rear_lsd_bias_ratio, 4.2), spec.max_lock_torque_nm
+					)
+					t_fl = f_pair.x
+					t_fr = f_pair.y
+					t_rl = r_pair.x
+					t_rr = r_pair.y
+
+				DrivetrainSpecResource.DiffType.ON_DEMAND_AWD:
+					# Front-biased slip-coupled AWD (88:12 cruising, smoothly couples rear up to 50:50 on front slip)
+					var front_slip: float = maxf(0.0, omega_f - omega_r)
+					var engage: float = clampf(front_slip / 8.0, 0.0, 1.0)
+					effective_center_lock = engage
+					var rear_share: float = clampf((1.0 - spec.base_torque_split_front) + engage * 0.38, 0.08, 0.48)
+					var t_front: float = total_torque_nm * (1.0 - rear_share)
+					var t_rear: float = total_torque_nm * rear_share
+					var f_pair: Vector2 = _split_open_axle(t_front, cap_fl, cap_fr)
+					var r_pair: Vector2 = _split_viscous_axle(
+						t_rear, rl.omega, rr.omega,
+						spec.viscous_locking_coeff * 0.65, spec.max_lock_torque_nm * 0.55
+					)
+					t_fl = f_pair.x
+					t_fr = f_pair.y
 					t_rl = r_pair.x
 					t_rr = r_pair.y
 
@@ -187,7 +223,7 @@ func distribute_torque(
 func _split_open_axle(axle_torque: float, cap_l: float, cap_r: float) -> Vector2:
 	var s: float = signf(axle_torque)
 	var half: float = absf(axle_torque) * 0.5
-	var limit: float = minf(cap_l, cap_r) + 12.0
+	var limit: float = minf(cap_l, cap_r) + 65.0
 	var base: float = minf(half, limit)
 	var excess: float = half * 2.0 - base * 2.0
 	var l_out: float = base

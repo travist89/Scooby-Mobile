@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="VehiclePrototypeResource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/data/vehicle_prototype_resource.gd" id="1_veh"]
+[ext_resource type="Script" path="res://src/data/engine_spec_resource.gd" id="2_eng"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="3_drv"]
+[ext_resource type="Script" path="res://src/data/suspension_spec_resource.gd" id="4_sus"]
+
+[sub_resource type="Resource" id="EngineSpec_1"]
+script = ExtResource("2_eng")
+peak_torque_nm = 215.0
+peak_torque_rpm = 3800.0
+redline_rpm = 6500.0
+idle_rpm = 820.0
+is_turbo = false
+boost_threshold_rpm = 0.0
+exhaust_pitch = 0.96
+
+[sub_resource type="Resource" id="DrivetrainSpec_1"]
+script = ExtResource("3_drv")
+drive_layout = 0
+diff_type = 0
+front_final_drive = 3.9
+transfer_drop_ratio = 1.0
+rear_final_drive = 3.9
+diff_housing = 1
+axle_interface = 1
+base_torque_split_front = 0.5
+viscous_locking_coeff = 0.0
+max_lock_torque_nm = 0.0
+front_lsd_bias_ratio = 1.0
+rear_lsd_bias_ratio = 1.0
+active_lock_controllable = false
+unlock_on_handbrake = false
+torque_steer_factor = 0.0
+
+[sub_resource type="Resource" id="SuspensionSpec_1"]
+script = ExtResource("4_sus")
+spring_rate_n_m = 28000.0
+bump_damping_ns_m = 3100.0
+rebound_damping_ns_m = 4200.0
+rest_length_m = 0.4
+max_travel_m = 0.22
+ride_height_delta_mm = 0.0
+anti_roll_stiffness = 10200.0
+recommended_tags = Array[StringName]([])
+
+[resource]
+script = ExtResource("1_veh")
+id = &"awd_open_commuter"
+display_name = "Hoshino Borealis Base '98"
+category_tag = "AWD — Open 50:50"
+flavor_blurb = "Honest naturally aspirated AWD commuter with open differentials. Great in light rain, helpless with one tire on ice."
+mass_kg = 1290.0
+center_of_mass = Vector3(0, -0.17, -0.12)
+track_half_x = 0.81
+wheelbase_half_z = 1.28
+wheel_mount_y = 0.16
+max_steer_low_deg = 34.0
+max_steer_high_deg = 14.5
+aero_drag_coeff = 0.43
+countersteer_assist = 0.25
+engine_spec = SubResource("EngineSpec_1")
+drivetrain_spec = SubResource("DrivetrainSpec_1")
+suspension_spec = SubResource("SuspensionSpec_1")
+default_tire_idx = 1
+body_scene_path = "res://scenes/vehicles/awd_open_commuter_body.tscn"

@@ -7,6 +7,7 @@ const SURFACE_SLUSH: String = "res://data/surfaces/slush_ridge.tres"
 const SURFACE_MUD: String = "res://data/surfaces/mud_bog.tres"
 const SURFACE_SNOW: String = "res://data/surfaces/packed_snow.tres"
 const SURFACE_ICE: String = "res://data/surfaces/black_ice.tres"
+const SURFACE_DIRT: String = "res://data/surfaces/dirt_gravel.tres"
 
 const TIRE_SUMMER: String = "res://data/parts/tires/tire_summer.tres"
 const TIRE_ALL_SEASON: String = "res://data/parts/tires/tire_all_season_ms.tres"

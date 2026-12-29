@@ -8,6 +8,7 @@ enum VehicleArchetype {
 }
 
 signal preset_changed(tire_name: String, diff_name: String, lift_active: bool)
+signal prototype_changed(proto_idx: int, proto: VehiclePrototypeResource)
 
 @export var player_vitals: PlayerVitals
 
@@ -19,24 +20,36 @@ signal preset_changed(tire_name: String, diff_name: String, lift_active: bool)
 @onready var wheel_rl: WheelController = $WheelRL
 @onready var wheel_rr: WheelController = $WheelRR
 @onready var visual_body: Node3D = $VisualBody
-@onready var body_mesh: MeshInstance3D = $VisualBody/BodyMesh
-@onready var cabin_mesh: MeshInstance3D = $VisualBody/CabinMesh
-@onready var hood_scoop: MeshInstance3D = $VisualBody/HoodScoop
-@onready var rear_wing: MeshInstance3D = $VisualBody/RearWing
-@onready var brake_light_l: MeshInstance3D = $VisualBody/BrakeLightL
-@onready var brake_light_r: MeshInstance3D = $VisualBody/BrakeLightR
 @onready var debug_mesh_instance: MeshInstance3D = $DebugOverlay3D
+@onready var audio_controller: VehicleAudioController = $VehicleAudioController
+
+var brake_light_l: MeshInstance3D
+var brake_light_r: MeshInstance3D
 
 var wheels: Array[WheelController] = []
 var tire_presets: Array[CarPartResource] = []
 var strut_presets: Array[CarPartResource] = []
+var prototypes: Array[VehiclePrototypeResource] = []
 
+var active_prototype_idx: int = VehicleRegistry.DEFAULT_INDEX
+var active_prototype: VehiclePrototypeResource
 var archetype_idx: int = VehicleArchetype.BOREALIS_AWD
-var tire_preset_idx: int = 1 # Sierra M+S All-Season default
-var diff_preset_idx: int = 1 # Mid tier (Viscous) default
+var tire_preset_idx: int = 1
+var diff_preset_idx: int = 1
 var is_lifted: bool = false
 var is_player_driving: bool = true
 var show_debug_vectors: bool = false
+
+# Tunable physics params driven by active VehiclePrototypeResource
+var _max_steer_low_deg: float = 34.0
+var _max_steer_high_deg: float = 14.5
+var _aero_drag_coeff: float = 0.44
+var _countersteer_assist: float = 0.28
+var _base_engine_spec: EngineSpecResource
+var _base_drivetrain_spec: DrivetrainSpecResource
+var _base_suspension_spec: SuspensionSpecResource
+var _use_proto_drivetrain: bool = false
+var _use_proto_suspension: bool = false
 
 # Live inputs
 var throttle_input: float = 0.0
@@ -50,7 +63,6 @@ var _bac_wobble_time: float = 0.0
 var _debug_mesh: ImmediateMesh
 var _debug_mat: StandardMaterial3D
 var _brake_mat: StandardMaterial3D
-var _body_mat: StandardMaterial3D
 
 # Override inputs for headless tests
 var external_control: bool = false
@@ -64,33 +76,20 @@ func _ready() -> void:
 	_spawn_transform = global_transform
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	linear_damp = 0.05
-	angular_damp = 0.12
+	angular_damp = 0.18
 	collision_layer = 2 # Layer 2: VehicleChassis
 	collision_mask = 1 | 4 # WorldRoad | FluidVolume
 
 	wheels = [wheel_fl, wheel_fr, wheel_rl, wheel_rr]
 	tire_presets = PartCatalog.get_tire_presets()
 	strut_presets = PartCatalog.get_strut_presets()
+	prototypes = VehicleRegistry.get_all()
 
-	if body_mesh != null:
-		_body_mat = StandardMaterial3D.new()
-		_body_mat.metallic = 0.35
-		_body_mat.roughness = 0.30
-		body_mesh.material_override = _body_mat
-		if hood_scoop != null:
-			hood_scoop.material_override = _body_mat
-		if rear_wing != null:
-			rear_wing.material_override = _body_mat
-
-	if brake_light_l != null:
-		_brake_mat = StandardMaterial3D.new()
-		_brake_mat.albedo_color = Color(0.45, 0.06, 0.05, 1.0)
-		_brake_mat.emission_enabled = true
-		_brake_mat.emission = Color(1.0, 0.15, 0.08, 1.0)
-		_brake_mat.emission_energy_multiplier = 0.25
-		brake_light_l.material_override = _brake_mat
-		if brake_light_r != null:
-			brake_light_r.material_override = _brake_mat
+	_brake_mat = StandardMaterial3D.new()
+	_brake_mat.albedo_color = Color(0.45, 0.06, 0.05, 1.0)
+	_brake_mat.emission_enabled = true
+	_brake_mat.emission = Color(1.0, 0.15, 0.08, 1.0)
+	_brake_mat.emission_energy_multiplier = 0.25
 
 	if debug_mesh_instance != null:
 		_debug_mesh = ImmediateMesh.new()
@@ -103,90 +102,144 @@ func _ready() -> void:
 		debug_mesh_instance.top_level = true
 
 	part_assembly.parts_changed.connect(_on_parts_changed)
-	_apply_archetype_chassis()
+	if not prototypes.is_empty():
+		load_prototype(VehicleRegistry.DEFAULT_INDEX)
+	else:
+		apply_active_specs()
+	if audio_controller != null:
+		audio_controller.set_vehicle(self)
+
+
+func load_prototype(idx: int, keep_tire: bool = false) -> void:
+	if prototypes.is_empty():
+		return
+	active_prototype_idx = posmod(idx, prototypes.size())
+	var proto: VehiclePrototypeResource = prototypes[active_prototype_idx]
+	active_prototype = proto
+
+	# Update quick archetype index for compatibility
+	if proto.id == &"fwd_compact_hatch" or proto.id == &"fwd_hot_hatch":
+		archetype_idx = VehicleArchetype.MINAMI_FWD
+	elif proto.id == &"rwd_pickup_truck" or proto.id == &"rwd_drift_coupe" or proto.id == &"rwd_muscle_sedan":
+		archetype_idx = VehicleArchetype.SUTTER_RWD
+	else:
+		archetype_idx = VehicleArchetype.BOREALIS_AWD
+
+	mass = maxf(proto.mass_kg, 400.0)
+	center_of_mass = proto.center_of_mass
+	_max_steer_low_deg = proto.max_steer_low_deg
+	_max_steer_high_deg = proto.max_steer_high_deg
+	_aero_drag_coeff = proto.aero_drag_coeff
+	_countersteer_assist = proto.countersteer_assist
+
+	# Reposition wheel corners to match prototype wheelbase & track
+	if wheel_fl != null:
+		wheel_fl.position = Vector3(-proto.track_half_x, proto.wheel_mount_y, -proto.wheelbase_half_z)
+	if wheel_fr != null:
+		wheel_fr.position = Vector3(proto.track_half_x, proto.wheel_mount_y, -proto.wheelbase_half_z)
+	if wheel_rl != null:
+		wheel_rl.position = Vector3(-proto.track_half_x, proto.wheel_mount_y, proto.wheelbase_half_z)
+	if wheel_rr != null:
+		wheel_rr.position = Vector3(proto.track_half_x, proto.wheel_mount_y, proto.wheelbase_half_z)
+
+	_base_engine_spec = proto.engine_spec
+	_base_drivetrain_spec = proto.drivetrain_spec
+	_base_suspension_spec = proto.suspension_spec
+	_use_proto_drivetrain = true
+	_use_proto_suspension = true
+
+	# Sync default diff preset indicator
+	if proto.drivetrain_spec != null:
+		var dt_val: int = int(proto.drivetrain_spec.diff_type)
+		if dt_val == DrivetrainSpecResource.DiffType.OPEN:
+			diff_preset_idx = 0
+		elif dt_val == DrivetrainSpecResource.DiffType.VISCOUS or dt_val == DrivetrainSpecResource.DiffType.ON_DEMAND_AWD:
+			diff_preset_idx = 1
+		else:
+			diff_preset_idx = 2
+	is_lifted = (proto.suspension_spec != null and proto.suspension_spec.ride_height_delta_mm >= 35.0)
+
+	# Keep PartAssembly synced for the Wrenching Inspector
+	part_assembly.load_archetype_build(archetype_idx)
+	if not keep_tire and proto.default_tire_idx >= 0 and proto.default_tire_idx < tire_presets.size():
+		tire_preset_idx = proto.default_tire_idx
+		part_assembly.swap_part(tire_presets[tire_preset_idx])
+
+	_swap_visual_body(proto.body_scene_path)
 	apply_active_specs()
+	prototype_changed.emit(active_prototype_idx, proto)
+
+
+func cycle_prototype(step: int) -> void:
+	load_prototype(active_prototype_idx + step)
+
+
+func _swap_visual_body(scene_path: String) -> void:
+	if visual_body == null or scene_path.is_empty():
+		return
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		return
+	for child in visual_body.get_children():
+		visual_body.remove_child(child)
+		child.queue_free()
+	var body_inst: Node = packed.instantiate()
+	visual_body.add_child(body_inst)
+	brake_light_l = body_inst.find_child("BrakeLightL", true, false) as MeshInstance3D
+	brake_light_r = body_inst.find_child("BrakeLightR", true, false) as MeshInstance3D
+	if brake_light_l != null:
+		brake_light_l.material_override = _brake_mat
+	if brake_light_r != null:
+		brake_light_r.material_override = _brake_mat
 
 
 func get_archetype_label() -> String:
-	match archetype_idx:
-		VehicleArchetype.MINAMI_FWD:
-			return "Minami Compact '96 (FWD)"
-		VehicleArchetype.SUTTER_RWD:
-			return "Sutter Hauler '94 (RWD)"
-		_:
-			return "Hoshino Borealis '99 (AWD)"
+	if active_prototype != null:
+		return "%s (%s)" % [active_prototype.display_name, active_prototype.category_tag]
+	return "Hoshino Borealis Turbo '02"
 
 
 func get_drive_layout() -> int:
-	var d_spec: DrivetrainSpecResource = part_assembly.get_active_drivetrain()
+	var d_spec: DrivetrainSpecResource = _get_active_drivetrain_spec()
 	if d_spec != null:
 		return int(d_spec.drive_layout)
 	return DrivetrainSpecResource.DriveLayout.AWD
 
 
-func _apply_archetype_chassis() -> void:
-	match archetype_idx:
-		VehicleArchetype.MINAMI_FWD:
-			mass = 1060.0
-			# Front-heavy compact hatch (~63/37 weight distribution)
-			center_of_mass = Vector3(0.0, -0.06, -0.44)
-			if _body_mat != null:
-				_body_mat.albedo_color = Color(0.76, 0.14, 0.14, 1.0)
-			if hood_scoop != null:
-				hood_scoop.visible = false
-			if rear_wing != null:
-				rear_wing.visible = false
-			if cabin_mesh != null:
-				cabin_mesh.position = Vector3(0.0, 0.84, 0.42)
-				cabin_mesh.scale = Vector3(0.96, 1.0, 1.05)
-			if body_mesh != null:
-				body_mesh.scale = Vector3(0.96, 0.96, 0.88)
-		VehicleArchetype.SUTTER_RWD:
-			mass = 1660.0
-			# Taller foothills pickup with light empty rear bed
-			center_of_mass = Vector3(0.0, 0.06, -0.38)
-			if _body_mat != null:
-				_body_mat.albedo_color = Color(0.15, 0.34, 0.21, 1.0)
-			if hood_scoop != null:
-				hood_scoop.visible = false
-			if rear_wing != null:
-				rear_wing.visible = false
-			if cabin_mesh != null:
-				cabin_mesh.position = Vector3(0.0, 0.96, -0.32)
-				cabin_mesh.scale = Vector3(1.04, 1.12, 0.68)
-			if body_mesh != null:
-				body_mesh.scale = Vector3(1.06, 1.08, 1.08)
-		_:
-			mass = 1340.0
-			# Low flat-4 center of mass, rally sedan balance
-			center_of_mass = Vector3(0.0, -0.18, -0.12)
-			if _body_mat != null:
-				_body_mat.albedo_color = Color(0.08, 0.24, 0.56, 1.0)
-			if hood_scoop != null:
-				hood_scoop.visible = true
-			if rear_wing != null:
-				rear_wing.visible = true
-			if cabin_mesh != null:
-				cabin_mesh.position = Vector3(0.0, 0.84, 0.18)
-				cabin_mesh.scale = Vector3(1.0, 1.0, 1.0)
-			if body_mesh != null:
-				body_mesh.scale = Vector3(1.0, 1.0, 1.0)
+func _get_active_engine_spec() -> EngineSpecResource:
+	if _base_engine_spec != null:
+		return _base_engine_spec
+	return part_assembly.get_active_engine()
+
+
+func _get_active_drivetrain_spec() -> DrivetrainSpecResource:
+	if _use_proto_drivetrain and _base_drivetrain_spec != null:
+		return _base_drivetrain_spec
+	return part_assembly.get_active_drivetrain()
+
+
+func _get_active_suspension_spec() -> SuspensionSpecResource:
+	if _use_proto_suspension and _base_suspension_spec != null:
+		return _base_suspension_spec
+	return part_assembly.get_active_suspension()
 
 
 func set_vehicle_archetype(idx: int) -> void:
-	archetype_idx = clampi(idx, 0, 2)
-	is_lifted = (archetype_idx == VehicleArchetype.SUTTER_RWD)
-	diff_preset_idx = 2 if archetype_idx != VehicleArchetype.BOREALIS_AWD else 1
-	_apply_archetype_chassis()
-	part_assembly.load_archetype_build(archetype_idx)
-	apply_active_specs()
+	# Quick hotkey mapping: 0 = AWD Rally, 1 = FWD Hatch, 2 = RWD Pickup
+	match idx:
+		VehicleArchetype.MINAMI_FWD:
+			load_prototype(0) # fwd_compact_hatch
+		VehicleArchetype.SUTTER_RWD:
+			load_prototype(4) # rwd_pickup_truck
+		_:
+			load_prototype(7) # awd_viscous_rally
 
 
 func apply_active_specs() -> void:
 	var t_spec: TireCompoundResource = part_assembly.get_active_tire()
-	var s_spec: SuspensionSpecResource = part_assembly.get_active_suspension()
-	var d_spec: DrivetrainSpecResource = part_assembly.get_active_drivetrain()
-	var e_spec: EngineSpecResource = part_assembly.get_active_engine()
+	var s_spec: SuspensionSpecResource = _get_active_suspension_spec()
+	var d_spec: DrivetrainSpecResource = _get_active_drivetrain_spec()
+	var e_spec: EngineSpecResource = _get_active_engine_spec()
 
 	for w in wheels:
 		if w != null:
@@ -199,8 +252,11 @@ func apply_active_specs() -> void:
 			engine_sim.final_drive = maxf(d_spec.front_final_drive, d_spec.rear_final_drive)
 
 	var t_name: String = t_spec.display_name if t_spec != null else "Unknown"
-	var d_part: CarPartResource = part_assembly.get_part(CarPartResource.PartSlot.TRANSMISSION)
-	var d_name: String = d_part.display_name if d_part != null else "Unknown"
+	var d_name: String = active_prototype.category_tag if (active_prototype != null and _use_proto_drivetrain) else "Custom"
+	if not _use_proto_drivetrain:
+		var d_part: CarPartResource = part_assembly.get_part(CarPartResource.PartSlot.TRANSMISSION)
+		if d_part != null:
+			d_name = d_part.display_name
 	preset_changed.emit(t_name, d_name, is_lifted)
 
 
@@ -217,6 +273,7 @@ func set_tire_preset(idx: int) -> void:
 
 func set_diff_preset(idx: int) -> void:
 	diff_preset_idx = clampi(idx, 0, 2)
+	_use_proto_drivetrain = false
 	var layout: int = get_drive_layout()
 	var trans_part: CarPartResource = PartCatalog.make_trans_for_layout(layout, diff_preset_idx)
 	part_assembly.swap_part(trans_part, true)
@@ -224,6 +281,7 @@ func set_diff_preset(idx: int) -> void:
 
 func toggle_lift_struts() -> void:
 	is_lifted = not is_lifted
+	_use_proto_suspension = false
 	var strut_part: CarPartResource = strut_presets[1] if is_lifted else strut_presets[0]
 	part_assembly.swap_part(strut_part)
 
@@ -288,7 +346,7 @@ func _physics_process(dt: float) -> void:
 	_read_inputs(dt)
 
 	# 1. Anti-roll bars couple left/right wheel compression
-	var susp: SuspensionSpecResource = part_assembly.get_active_suspension()
+	var susp: SuspensionSpecResource = _get_active_suspension_spec()
 	var arb_k: float = susp.anti_roll_stiffness if susp != null else 11000.0
 	var arb_f: float = (wheel_fl.compression - wheel_fr.compression) * arb_k
 	wheel_fl.arb_force = arb_f
@@ -300,7 +358,7 @@ func _physics_process(dt: float) -> void:
 	# 2. Compute speed-sensitive steering + rally countersteer assist + FWD torque steer
 	var fwd_speed: float = get_forward_speed_mps()
 	var speed_abs: float = absf(fwd_speed)
-	var max_steer_rad: float = lerpf(deg_to_rad(34.0), deg_to_rad(14.5), clampf(speed_abs / 36.0, 0.0, 1.0))
+	var max_steer_rad: float = lerpf(deg_to_rad(_max_steer_low_deg), deg_to_rad(_max_steer_high_deg), clampf(speed_abs / 36.0, 0.0, 1.0))
 
 	var bac_steer_offset: float = 0.0
 	var bac_smooth_penalty: float = 1.0
@@ -318,8 +376,9 @@ func _physics_process(dt: float) -> void:
 	if fwd_speed > 4.0 and not external_control:
 		var vel_local: Vector3 = global_basis.inverse() * linear_velocity
 		var slide_angle: float = atan2(-vel_local.x, maxf(-vel_local.z, 2.0))
-		if absf(slide_angle) > deg_to_rad(6.0) and absf(steer_input) < 0.25:
-			final_steer_rad += clampf(-slide_angle * 0.28, -deg_to_rad(14.0), deg_to_rad(14.0))
+		# Smooth progressive countersteer assist starting at 14 deg so slides stay catchable and planted
+		if absf(slide_angle) > deg_to_rad(14.0) and absf(steer_input) < 0.25:
+			final_steer_rad += clampf(-slide_angle * 0.22, -deg_to_rad(14.0), deg_to_rad(14.0))
 
 	wheel_fl.steer_angle_rad = final_steer_rad
 	wheel_fr.steer_angle_rad = final_steer_rad
@@ -342,7 +401,7 @@ func _physics_process(dt: float) -> void:
 		w.handbrake_active = handbrake_input
 
 	# 5. Engine & Differential Torque Distribution (average omega over DRIVEN wheels only!)
-	var d_spec: DrivetrainSpecResource = part_assembly.get_active_drivetrain()
+	var d_spec: DrivetrainSpecResource = _get_active_drivetrain_spec()
 	var layout: int = int(d_spec.drive_layout) if d_spec != null else DrivetrainSpecResource.DriveLayout.AWD
 	var avg_omega: float = 0.0
 	if layout == DrivetrainSpecResource.DriveLayout.FWD:
@@ -362,7 +421,7 @@ func _physics_process(dt: float) -> void:
 	# 7. Aerodynamic drag + subtle downforce
 	var v_sq: float = linear_velocity.length_squared()
 	if v_sq > 0.2:
-		var aero_drag: Vector3 = -linear_velocity.normalized() * (0.44 * v_sq)
+		var aero_drag: Vector3 = -linear_velocity.normalized() * (_aero_drag_coeff * v_sq)
 		apply_central_force(aero_drag)
 		apply_central_force(-global_basis.y * (0.18 * v_sq))
 

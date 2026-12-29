@@ -1,19 +1,21 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/ui/main_m0.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/world/test_strip.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/vehicle/rally_vehicle.tscn" id="3"]
-[ext_resource type="Script" path="res://src/player/player_controller.gd" id="4"]
-[ext_resource type="Script" path="res://src/player/player_vitals.gd" id="5"]
-[ext_resource type="Script" path="res://src/player/player_mode_manager.gd" id="6"]
-[ext_resource type="Script" path="res://src/player/camera_director.gd" id="7"]
-[ext_resource type="PackedScene" path="res://scenes/ui/m0_hud.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/world/nevada_city.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/world/test_strip.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/rally_vehicle.tscn" id="4"]
+[ext_resource type="Script" path="res://src/player/player_controller.gd" id="5"]
+[ext_resource type="Script" path="res://src/player/player_vitals.gd" id="6"]
+[ext_resource type="Script" path="res://src/player/player_mode_manager.gd" id="7"]
+[ext_resource type="Script" path="res://src/player/camera_director.gd" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/m0_hud.tscn" id="9"]
+[ext_resource type="Script" path="res://src/audio/ui_audio_manager.gd" id="10"]
 
 [sub_resource type="ProceduralSkyMaterial" id="WinterSkyMat"]
-sky_top_color = Color(0.42, 0.52, 0.64, 1)
-sky_horizon_color = Color(0.76, 0.8, 0.84, 1)
-ground_bottom_color = Color(0.24, 0.25, 0.22, 1)
-ground_horizon_color = Color(0.68, 0.72, 0.74, 1)
+sky_top_color = Color(0.22, 0.42, 0.72, 1)
+sky_horizon_color = Color(0.76, 0.84, 0.92, 1)
+ground_bottom_color = Color(0.22, 0.24, 0.16, 1)
+ground_horizon_color = Color(0.68, 0.74, 0.78, 1)
 
 [sub_resource type="Sky" id="WinterSky"]
 sky_material = SubResource("WinterSkyMat")
@@ -22,10 +24,10 @@ sky_material = SubResource("WinterSkyMat")
 background_mode = 2
 sky = SubResource("WinterSky")
 ambient_light_source = 3
-ambient_light_energy = 0.85
+ambient_light_energy = 0.82
 fog_enabled = true
-fog_light_color = Color(0.74, 0.78, 0.82, 1)
-fog_density = 0.0022
+fog_light_color = Color(0.74, 0.8, 0.86, 1)
+fog_density = 0.00045
 
 [sub_resource type="CapsuleShape3D" id="PlayerCap"]
 radius = 0.38
@@ -38,19 +40,22 @@ script = ExtResource("1")
 environment = SubResource("WinterEnv")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.766044, -0.454519, 0.454519, 0, 0.707107, 0.707107, -0.642788, -0.541675, 0.541675, 0, 40, 0)
-light_color = Color(1, 0.96, 0.9, 1)
-light_energy = 1.25
+transform = Transform3D(0.819152, -0.34202, 0.46194, 0, 0.803857, 0.594823, -0.573576, -0.487249, 0.658481, 0, 220, 0)
+light_color = Color(1, 0.91, 0.76, 1)
+light_energy = 1.45
 shadow_enabled = true
+directional_shadow_max_distance = 360.0
 
-[node name="TestStrip" parent="." instance=ExtResource("2")]
+[node name="NevadaCity" parent="." instance=ExtResource("2")]
 
-[node name="RallyVehicle" parent="." instance=ExtResource("3")]
+[node name="TestStrip" parent="." instance=ExtResource("3")]
+
+[node name="RallyVehicle" parent="." instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
 
 [node name="PlayerController" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.9, 0)
-script = ExtResource("4")
+script = ExtResource("5")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PlayerController"]
 shape = SubResource("PlayerCap")
@@ -62,18 +67,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 target_position = Vector3(0, 0, -3.2)
 
 [node name="PlayerVitals" type="Node" parent="."]
-script = ExtResource("5")
+script = ExtResource("6")
 
 [node name="PlayerModeManager" type="Node" parent="."]
-script = ExtResource("6")
+script = ExtResource("7")
 
 [node name="CameraDirector" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 2.8, 6.8)
-script = ExtResource("7")
+script = ExtResource("8")
 
 [node name="Camera3D" type="Camera3D" parent="CameraDirector"]
 current = true
 fov = 72.0
-far = 1200.0
+far = 4500.0
 
-[node name="M0Hud" parent="." instance=ExtResource("8")]
+[node name="UiAudioManager" type="Node" parent="."]
+script = ExtResource("10")
+
+[node name="M0Hud" parent="." instance=ExtResource("9")]

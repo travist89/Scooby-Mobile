@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="VehiclePrototypeResource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/data/vehicle_prototype_resource.gd" id="1_proto"]
+[ext_resource type="Script" path="res://src/data/engine_spec_resource.gd" id="2_eng"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="3_drv"]
+[ext_resource type="Script" path="res://src/data/suspension_spec_resource.gd" id="4_sus"]
+
+[sub_resource type="Resource" id="EngineSpec_1"]
+script = ExtResource("2_eng")
+peak_torque_nm = 295.0
+peak_torque_rpm = 4300.0
+redline_rpm = 7500.0
+idle_rpm = 900.0
+is_turbo = true
+boost_threshold_rpm = 2900.0
+exhaust_pitch = 1.1
+
+[sub_resource type="Resource" id="DrivetrainSpec_1"]
+script = ExtResource("3_drv")
+drive_layout = 2
+diff_type = 4
+front_final_drive = 0.0
+transfer_drop_ratio = 1.0
+rear_final_drive = 4.08
+diff_housing = 2
+axle_interface = 3
+base_torque_split_front = 0.0
+viscous_locking_coeff = 42.0
+max_lock_torque_nm = 860.0
+front_lsd_bias_ratio = 1.0
+rear_lsd_bias_ratio = 3.8
+active_lock_controllable = false
+unlock_on_handbrake = false
+torque_steer_factor = 0.0
+
+[sub_resource type="Resource" id="SuspensionSpec_1"]
+script = ExtResource("4_sus")
+spring_rate_n_m = 37000.0
+bump_damping_ns_m = 4200.0
+rebound_damping_ns_m = 5600.0
+rest_length_m = 0.35
+max_travel_m = 0.18
+ride_height_delta_mm = -30.0
+anti_roll_stiffness = 14800.0
+recommended_tags = Array[StringName]([])
+
+[resource]
+script = ExtResource("1_proto")
+id = &"rwd_drift_coupe"
+display_name = "Kuroda S-Coupe '93"
+category_tag = "RWD Car — 2-Way LSD"
+flavor_blurb = "High-angle drift knuckles and a snappy 2-way clutch diff. Built for sweeping Foothills hairpins."
+mass_kg = 1240.0
+center_of_mass = Vector3(0, -0.16, -0.08)
+track_half_x = 0.82
+wheelbase_half_z = 1.26
+wheel_mount_y = 0.15
+max_steer_low_deg = 44.0
+max_steer_high_deg = 17.0
+aero_drag_coeff = 0.4
+countersteer_assist = 0.32
+engine_spec = SubResource("EngineSpec_1")
+drivetrain_spec = SubResource("DrivetrainSpec_1")
+suspension_spec = SubResource("SuspensionSpec_1")
+default_tire_idx = 0
+body_scene_path = "res://scenes/vehicles/rwd_drift_coupe_body.tscn"

@@ -226,7 +226,8 @@ func step_suspension(vehicle: RigidBody3D, dt: float) -> void:
 	# Combined grip coefficients
 	var grip_mult: float = tire_spec.get_grip_multiplier(current_surface_type)
 	var mu_long: float = surface.base_mu_long * grip_mult
-	var mu_lat: float = surface.base_mu_lat * grip_mult
+	var lat_balance: float = 1.02 if is_front else 0.94
+	var mu_lat: float = surface.base_mu_lat * grip_mult * lat_balance
 	current_mu_eff = mu_long * (1.0 - 0.86 * hydroplane_factor)
 	traction_torque_cap = maxf(25.0, mu_long * effective_normal_load * tire_spec.radius_m)
 
@@ -259,7 +260,8 @@ func step_tire_forces(vehicle: RigidBody3D, dt: float) -> void:
 
 	var grip_mult: float = tire_spec.get_grip_multiplier(current_surface_type)
 	var mu_long: float = surface.base_mu_long * grip_mult
-	var mu_lat: float = surface.base_mu_lat * grip_mult
+	var lat_balance: float = 1.02 if is_front else 0.94
+	var mu_lat: float = surface.base_mu_lat * grip_mult * lat_balance
 
 	var r: float = maxf(tire_spec.radius_m, 0.2)
 	var v_long_denom: float = maxf(absf(current_v_long), 1.6)
@@ -277,12 +279,18 @@ func step_tire_forces(vehicle: RigidBody3D, dt: float) -> void:
 	var peak_kappa: float = maxf(tire_spec.peak_slip_ratio, 0.06)
 	var peak_alpha: float = deg_to_rad(maxf(tire_spec.peak_slip_angle_deg, 4.0) * surface.peak_slip_angle_scale)
 
+	var lat_falloff: float = surface.slip_falloff if is_front else minf(0.82, surface.slip_falloff + 0.05)
 	var long_norm: float = _pacejka_lite(slip_ratio / peak_kappa, surface.slip_falloff)
-	var lat_norm: float = _pacejka_lite(alpha_rad / peak_alpha, surface.slip_falloff)
+	var lat_norm: float = _pacejka_lite(alpha_rad / peak_alpha, lat_falloff)
 
-	# Handbrake locks rear wheels and drastically lowers rear lateral grip to initiate rally drifts
+	# Smooth gradual rear lateral taper under heavy wheelspin (no abrupt spinout cliff)
+	if not is_front:
+		var spin_t: float = clampf((absf(slip_ratio) - 0.30) / 0.90, 0.0, 1.0)
+		lat_norm *= lerpf(1.0, 0.80, spin_t)
+
+	# Handbrake kicks rear out cleanly for hairpins without infinite spinouts
 	if handbrake_active and not is_front:
-		lat_norm *= 0.42
+		lat_norm *= 0.35
 
 	var max_f_long: float = effective_normal_load * mu_long
 	var max_f_lat: float = effective_normal_load * mu_lat
@@ -312,11 +320,11 @@ func step_tire_forces(vehicle: RigidBody3D, dt: float) -> void:
 	if current_fluid_depth_m > 0.004:
 		var tread_drag_factor: float = clampf(1.3 - 0.72 * tire_spec.tread_void_ratio, 0.7, 1.25)
 		f_fluid_drag = -surface.viscous_drag_coeff * current_fluid_depth_m * current_v_long * absf(current_v_long) * tread_drag_factor
-		# Clamp fluid drag so slow/fast entries remain smooth and physical
-		f_fluid_drag = clampf(f_fluid_drag, -4800.0, 4800.0)
+		# Clamp fluid drag so slow/fast entries remain smooth and physical (never trap player)
+		f_fluid_drag = clampf(f_fluid_drag, -2200.0, 2200.0)
 		# Add linear slush/mud bog resistance
-		f_fluid_drag += -surface.viscous_drag_coeff * current_fluid_depth_m * 14.0 * current_v_long * tread_drag_factor
-		f_fluid_drag = clampf(f_fluid_drag, -5200.0, 5200.0)
+		f_fluid_drag += -surface.viscous_drag_coeff * current_fluid_depth_m * 4.5 * current_v_long * tread_drag_factor
+		f_fluid_drag = clampf(f_fluid_drag, -2400.0, 2400.0)
 
 		# Lateral rut / slush ridge shear pull when straddling or crossing diagonally
 		if surface.lateral_rut_pull > 0.0 and absf(current_v_long) > 1.5:

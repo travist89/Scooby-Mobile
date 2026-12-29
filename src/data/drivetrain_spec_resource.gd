@@ -13,6 +13,8 @@ enum DiffType {
 	ACTIVE_CENTER_LOCK,
 	HELICAL_LSD,
 	CLUTCH_2WAY,
+	LOCKED_4X4,
+	ON_DEMAND_AWD,
 }
 
 enum DiffHousing {

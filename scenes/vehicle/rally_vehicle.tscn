@@ -1,10 +1,11 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://src/vehicle/rally_vehicle.gd" id="1"]
 [ext_resource type="Script" path="res://src/vehicle/part_assembly.gd" id="2"]
 [ext_resource type="Script" path="res://src/vehicle/engine_sim.gd" id="3"]
 [ext_resource type="Script" path="res://src/vehicle/drivetrain_controller.gd" id="4"]
 [ext_resource type="Script" path="res://src/vehicle/wheel_controller.gd" id="5"]
+[ext_resource type="Script" path="res://src/audio/vehicle_audio_controller.gd" id="6"]
 
 [sub_resource type="BoxShape3D" id="ChassisShape"]
 size = Vector3(1.76, 0.68, 4.18)
@@ -272,3 +273,6 @@ mesh = SubResource("RimMesh")
 material_override = SubResource("GoldRimMat")
 
 [node name="DebugOverlay3D" type="MeshInstance3D" parent="."]
+
+[node name="VehicleAudioController" type="Node3D" parent="."]
+script = ExtResource("6")

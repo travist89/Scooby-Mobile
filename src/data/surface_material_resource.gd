@@ -8,6 +8,7 @@ enum SurfaceType {
 	MUD_BOG,
 	PACKED_SNOW,
 	BLACK_ICE,
+	DIRT_GRAVEL,
 }
 
 @export var surface_type: SurfaceType = SurfaceType.DRY_ASPHALT

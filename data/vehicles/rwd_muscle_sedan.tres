@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="VehiclePrototypeResource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/data/vehicle_prototype_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/engine_spec_resource.gd" id="2"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="3"]
+[ext_resource type="Script" path="res://src/data/suspension_spec_resource.gd" id="4"]
+
+[sub_resource type="Resource" id="EngineSpec_1"]
+script = ExtResource("2")
+peak_torque_nm = 410.0
+peak_torque_rpm = 3200.0
+redline_rpm = 5800.0
+idle_rpm = 750.0
+is_turbo = false
+boost_threshold_rpm = 0.0
+exhaust_pitch = 0.68
+
+[sub_resource type="Resource" id="DrivetrainSpec_1"]
+script = ExtResource("3")
+drive_layout = 2
+diff_type = 1
+front_final_drive = 0.0
+transfer_drop_ratio = 1.0
+rear_final_drive = 3.42
+diff_housing = 2
+axle_interface = 3
+base_torque_split_front = 0.0
+viscous_locking_coeff = 18.0
+max_lock_torque_nm = 260.0
+front_lsd_bias_ratio = 1.0
+rear_lsd_bias_ratio = 1.6
+active_lock_controllable = false
+unlock_on_handbrake = false
+torque_steer_factor = 0.0
+
+[sub_resource type="Resource" id="SuspensionSpec_1"]
+script = ExtResource("4")
+spring_rate_n_m = 24000.0
+bump_damping_ns_m = 2500.0
+rebound_damping_ns_m = 3400.0
+rest_length_m = 0.41
+max_travel_m = 0.23
+ride_height_delta_mm = 5.0
+anti_roll_stiffness = 7200.0
+recommended_tags = Array[StringName]([])
+
+[resource]
+script = ExtResource("1")
+id = &"rwd_muscle_sedan"
+display_name = "Caldera Crown '88"
+category_tag = "RWD Car — V8 Cruiser"
+flavor_blurb = "Boxy 80s V8 land yacht with boaty springs and low-end rumble. Heavy body roll makes every drift dramatic."
+mass_kg = 1620.0
+center_of_mass = Vector3(0, -0.08, -0.24)
+track_half_x = 0.88
+wheelbase_half_z = 1.42
+wheel_mount_y = 0.16
+max_steer_low_deg = 34.0
+max_steer_high_deg = 14.0
+aero_drag_coeff = 0.48
+countersteer_assist = 0.25
+engine_spec = SubResource("EngineSpec_1")
+drivetrain_spec = SubResource("DrivetrainSpec_1")
+suspension_spec = SubResource("SuspensionSpec_1")
+default_tire_idx = 1
+body_scene_path = "res://scenes/vehicles/rwd_muscle_sedan_body.tscn"

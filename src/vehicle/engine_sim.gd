@@ -102,8 +102,8 @@ func compute_torque(
 	# Torque curve shape (generous midrange + mild top-end roll-off)
 	var rpm_norm: float = clampf(rpm / engine_spec.redline_rpm, 0.0, 1.05)
 	var base_shape: float = 0.62 + 0.38 * sin(clampf(rpm_norm * 1.15, 0.0, 1.0) * PI * 0.85)
-	var turbo_bonus: float = 1.0 + 0.32 * boost_factor if engine_spec.is_turbo else 1.0
-	var engine_torque_nm: float = engine_spec.peak_torque_nm * base_shape * turbo_bonus * 0.82 * eff_throttle
+	var turbo_bonus: float = 1.0 + 0.36 * boost_factor if engine_spec.is_turbo else 1.0
+	var engine_torque_nm: float = engine_spec.peak_torque_nm * base_shape * turbo_bonus * 0.96 * eff_throttle
 
 	# Soft rev limiter cut
 	if rpm >= engine_spec.redline_rpm:

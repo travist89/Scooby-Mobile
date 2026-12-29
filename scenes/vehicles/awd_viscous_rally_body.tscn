@@ -1,0 +1,433 @@
+[gd_scene load_steps=46 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_RallyBlue"]
+albedo_color = Color(0.06, 0.24, 0.62, 1)
+metallic = 0.42
+roughness = 0.26
+
+[sub_resource type="StandardMaterial3D" id="Mat_DarkTrim"]
+albedo_color = Color(0.09, 0.1, 0.12, 1)
+metallic = 0.15
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_Glass"]
+albedo_color = Color(0.08, 0.13, 0.19, 1)
+metallic = 0.62
+roughness = 0.08
+
+[sub_resource type="StandardMaterial3D" id="Mat_Headlight"]
+albedo_color = Color(0.96, 0.95, 0.88, 1)
+emission_enabled = true
+emission = Color(1, 0.95, 0.78, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_FogYellow"]
+albedo_color = Color(1, 0.86, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.82, 0.08, 1)
+emission_energy_multiplier = 3.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_Amber"]
+albedo_color = Color(0.95, 0.48, 0.06, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.04, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_BrakeLight"]
+albedo_color = Color(0.55, 0.05, 0.05, 1)
+emission_enabled = true
+emission = Color(1, 0.12, 0.08, 1)
+emission_energy_multiplier = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_Metal"]
+albedo_color = Color(0.72, 0.74, 0.78, 1)
+metallic = 0.85
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="Mat_ReversePlate"]
+albedo_color = Color(0.84, 0.86, 0.88, 1)
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="Mesh_LowerBody"]
+size = Vector3(1.72, 0.42, 4.1)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontBumper"]
+size = Vector3(1.76, 0.28, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontLip"]
+size = Vector3(1.8, 0.05, 0.24)
+
+[sub_resource type="BoxMesh" id="Mesh_RearBumper"]
+size = Vector3(1.76, 0.3, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_RearDiffuser"]
+size = Vector3(1.18, 0.1, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_SideSkirt"]
+size = Vector3(0.12, 0.14, 1.74)
+
+[sub_resource type="BoxMesh" id="Mesh_FenderFront"]
+size = Vector3(0.14, 0.24, 0.84)
+
+[sub_resource type="BoxMesh" id="Mesh_FenderRear"]
+size = Vector3(0.14, 0.24, 0.86)
+
+[sub_resource type="BoxMesh" id="Mesh_HoodDeck"]
+size = Vector3(1.64, 0.12, 1.22)
+
+[sub_resource type="BoxMesh" id="Mesh_TrunkDeck"]
+size = Vector3(1.64, 0.14, 0.88)
+
+[sub_resource type="BoxMesh" id="Mesh_ScoopOuter"]
+size = Vector3(0.62, 0.12, 0.64)
+
+[sub_resource type="BoxMesh" id="Mesh_ScoopLip"]
+size = Vector3(0.64, 0.035, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_ScoopOpening"]
+size = Vector3(0.5, 0.08, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_CabinCore"]
+size = Vector3(1.42, 0.44, 1.72)
+
+[sub_resource type="BoxMesh" id="Mesh_Windshield"]
+size = Vector3(1.4, 0.54, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_RearWindow"]
+size = Vector3(1.4, 0.56, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_RoofPanel"]
+size = Vector3(1.44, 0.06, 1.62)
+
+[sub_resource type="BoxMesh" id="Mesh_RoofVent"]
+size = Vector3(0.24, 0.035, 0.24)
+
+[sub_resource type="BoxMesh" id="Mesh_BPillar"]
+size = Vector3(0.04, 0.44, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_Mirror"]
+size = Vector3(0.2, 0.1, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorHandle"]
+size = Vector3(0.03, 0.035, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperGrille"]
+size = Vector3(0.76, 0.14, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_LowerIntake"]
+size = Vector3(0.86, 0.16, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_HeadlightBezel"]
+size = Vector3(0.38, 0.18, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Headlight"]
+size = Vector3(0.32, 0.13, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_TurnSignal"]
+size = Vector3(0.1, 0.11, 0.1)
+
+[sub_resource type="CylinderMesh" id="Mesh_FogHousing"]
+top_radius = 0.115
+bottom_radius = 0.115
+height = 0.1
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Mesh_FogLens"]
+top_radius = 0.095
+bottom_radius = 0.095
+height = 0.03
+radial_segments = 20
+
+[sub_resource type="BoxMesh" id="Mesh_BrakeLight"]
+size = Vector3(0.36, 0.14, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_RearTrimBar"]
+size = Vector3(0.58, 0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_LicensePlate"]
+size = Vector3(0.34, 0.1, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_ReverseLight"]
+size = Vector3(0.1, 0.07, 0.03)
+
+[sub_resource type="CylinderMesh" id="Mesh_ExhaustTip"]
+top_radius = 0.058
+bottom_radius = 0.058
+height = 0.16
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="Mesh_WingUpright"]
+size = Vector3(0.06, 0.28, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_WingBlade"]
+size = Vector3(1.54, 0.06, 0.28)
+
+[sub_resource type="BoxMesh" id="Mesh_WingEndplate"]
+size = Vector3(0.035, 0.16, 0.34)
+
+[node name="BodyRoot" type="Node3D"]
+
+[node name="LowerBody" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("Mesh_LowerBody")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="FrontBumper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -1.96)
+mesh = SubResource("Mesh_FrontBumper")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="FrontLip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2.07)
+mesh = SubResource("Mesh_FrontLip")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="RearBumper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 1.96)
+mesh = SubResource("Mesh_RearBumper")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="RearDiffuser" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 2.09)
+mesh = SubResource("Mesh_RearDiffuser")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="SideSkirtL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0.16, 0)
+mesh = SubResource("Mesh_SideSkirt")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="SideSkirtR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 0.16, 0)
+mesh = SubResource("Mesh_SideSkirt")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="FenderFlareFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.39, -1.28)
+mesh = SubResource("Mesh_FenderFront")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="FenderFlareFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.39, -1.28)
+mesh = SubResource("Mesh_FenderFront")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="FenderFlareRL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.4, 1.28)
+mesh = SubResource("Mesh_FenderRear")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="FenderFlareRR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.4, 1.28)
+mesh = SubResource("Mesh_FenderRear")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="HoodDeck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99875, 0.049979, 0, -0.049979, 0.99875, 0, 0.56, -1.32)
+mesh = SubResource("Mesh_HoodDeck")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="TrunkDeck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 1.56)
+mesh = SubResource("Mesh_TrunkDeck")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="HoodScoop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, -1.22)
+mesh = SubResource("Mesh_ScoopOuter")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="HoodScoopLip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, -1.46)
+mesh = SubResource("Mesh_ScoopLip")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="HoodScoopIntake" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.655, -1.53)
+mesh = SubResource("Mesh_ScoopOpening")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="CabinGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.14)
+mesh = SubResource("Mesh_CabinCore")
+material_override = SubResource("Mat_Glass")
+
+[node name="Windshield" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.836462, -0.548024, 0, 0.548024, 0.836462, 0, 0.77, -0.8)
+mesh = SubResource("Mesh_Windshield")
+material_override = SubResource("Mat_Glass")
+
+[node name="RearWindow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.813878, 0.581035, 0, -0.581035, 0.813878, 0, 0.78, 1.12)
+mesh = SubResource("Mesh_RearWindow")
+material_override = SubResource("Mat_Glass")
+
+[node name="RoofPanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, 0.15)
+mesh = SubResource("Mesh_RoofPanel")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="RoofVent" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.055, -0.28)
+mesh = SubResource("Mesh_RoofVent")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="BPillarL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.78, 0.18)
+mesh = SubResource("Mesh_BPillar")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="BPillarR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.78, 0.18)
+mesh = SubResource("Mesh_BPillar")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="MirrorL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0.63, -0.62)
+mesh = SubResource("Mesh_Mirror")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="MirrorR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.63, -0.62)
+mesh = SubResource("Mesh_Mirror")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="DoorHandleFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 0.5, -0.02)
+mesh = SubResource("Mesh_DoorHandle")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="DoorHandleFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 0.5, -0.02)
+mesh = SubResource("Mesh_DoorHandle")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="DoorHandleRL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 0.5, 0.68)
+mesh = SubResource("Mesh_DoorHandle")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="DoorHandleRR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 0.5, 0.68)
+mesh = SubResource("Mesh_DoorHandle")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="UpperGrille" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -2.07)
+mesh = SubResource("Mesh_UpperGrille")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="LowerIntake" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -2.14)
+mesh = SubResource("Mesh_LowerIntake")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="HeadlightBezelL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.41, -2.05)
+mesh = SubResource("Mesh_HeadlightBezel")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="HeadlightBezelR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.41, -2.05)
+mesh = SubResource("Mesh_HeadlightBezel")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="HeadlightL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.41, -2.08)
+mesh = SubResource("Mesh_Headlight")
+material_override = SubResource("Mat_Headlight")
+
+[node name="HeadlightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.41, -2.08)
+mesh = SubResource("Mesh_Headlight")
+material_override = SubResource("Mat_Headlight")
+
+[node name="TurnSignalL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.81, 0.4, -2.03)
+mesh = SubResource("Mesh_TurnSignal")
+material_override = SubResource("Mat_Amber")
+
+[node name="TurnSignalR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.81, 0.4, -2.03)
+mesh = SubResource("Mesh_TurnSignal")
+material_override = SubResource("Mat_Amber")
+
+[node name="FogPodHousingL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.54, 0.24, -2.13)
+mesh = SubResource("Mesh_FogHousing")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="FogPodHousingR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.54, 0.24, -2.13)
+mesh = SubResource("Mesh_FogHousing")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="FogPodLensL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.54, 0.24, -2.175)
+mesh = SubResource("Mesh_FogLens")
+material_override = SubResource("Mat_FogYellow")
+
+[node name="FogPodLensR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.54, 0.24, -2.175)
+mesh = SubResource("Mesh_FogLens")
+material_override = SubResource("Mat_FogYellow")
+
+[node name="BrakeLightL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.46, 2.08)
+mesh = SubResource("Mesh_BrakeLight")
+material_override = SubResource("Mat_BrakeLight")
+
+[node name="BrakeLightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.46, 2.08)
+mesh = SubResource("Mesh_BrakeLight")
+material_override = SubResource("Mat_BrakeLight")
+
+[node name="RearTrimBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 2.07)
+mesh = SubResource("Mesh_RearTrimBar")
+material_override = SubResource("Mat_DarkTrim")
+
+[node name="LicensePlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 2.09)
+mesh = SubResource("Mesh_LicensePlate")
+material_override = SubResource("Mat_ReversePlate")
+
+[node name="ReverseLightL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.46, 2.09)
+mesh = SubResource("Mesh_ReverseLight")
+material_override = SubResource("Mat_ReversePlate")
+
+[node name="ReverseLightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.46, 2.09)
+mesh = SubResource("Mesh_ReverseLight")
+material_override = SubResource("Mat_ReversePlate")
+
+[node name="ExhaustTip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.48, 0.15, 2.13)
+mesh = SubResource("Mesh_ExhaustTip")
+material_override = SubResource("Mat_Metal")
+
+[node name="WingUprightL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 0.78, 1.88)
+mesh = SubResource("Mesh_WingUpright")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="WingUprightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.78, 1.88)
+mesh = SubResource("Mesh_WingUpright")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="WingBlade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.995004, 0.099833, 0, -0.099833, 0.995004, 0, 0.92, 1.9)
+mesh = SubResource("Mesh_WingBlade")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="WingEndplateL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 0.9, 1.9)
+mesh = SubResource("Mesh_WingEndplate")
+material_override = SubResource("Mat_RallyBlue")
+
+[node name="WingEndplateR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 0.9, 1.9)
+mesh = SubResource("Mesh_WingEndplate")
+material_override = SubResource("Mat_RallyBlue")

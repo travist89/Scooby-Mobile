@@ -1,19 +1,26 @@
 class_name M0Hud
 extends CanvasLayer
 
+@export var main_controller: Node
 @export var vehicle: RallyVehicle
 @export var mode_manager: PlayerModeManager
 @export var vitals: PlayerVitals
 @export var camera_director: CameraDirector
+@export var ui_audio: UiAudioManager
 @export var npc_dale: NpcInteractable
 
 var _intox_vignette: ColorRect
 var _tl_panel: PanelContainer
 var _bl_panel: PanelContainer
+var _proto_picker: OptionButton
+var _proto_tag_lbl: Label
 var _veh_buttons: Array[Button] = []
 var _tire_buttons: Array[Button] = []
 var _diff_buttons: Array[Button] = []
 var _lift_btn: Button
+var _map_btn: Button
+var _mute_btn: Button
+var _loc_lbl: Label
 var _lock_slider: HSlider
 var _lock_auto_chk: CheckBox
 var _lock_lbl: Label
@@ -52,6 +59,9 @@ func bind_signals() -> void:
 		_on_mode_changed(mode_manager.current_mode, mode_manager.previous_mode)
 	if vehicle != null and not vehicle.preset_changed.is_connected(_on_preset_changed):
 		vehicle.preset_changed.connect(_on_preset_changed)
+	if vehicle != null and not vehicle.prototype_changed.is_connected(_on_prototype_changed):
+		vehicle.prototype_changed.connect(_on_prototype_changed)
+	_populate_prototype_picker()
 	_refresh_buttons()
 
 
@@ -97,8 +107,30 @@ func _build_ui() -> void:
 	title.modulate = Color(0.98, 0.84, 0.38)
 	tl_v.add_child(title)
 
+	var proto_row := HBoxContainer.new()
+	var prev_b := Button.new()
+	prev_b.text = "<"
+	prev_b.pressed.connect(func(): if vehicle: vehicle.cycle_prototype(-1))
+	proto_row.add_child(prev_b)
+	_proto_picker = OptionButton.new()
+	_proto_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_proto_picker.custom_minimum_size = Vector2(235, 0)
+	_proto_picker.item_selected.connect(func(idx: int): if vehicle: vehicle.load_prototype(idx))
+	proto_row.add_child(_proto_picker)
+	var next_b := Button.new()
+	next_b.text = ">"
+	next_b.pressed.connect(func(): if vehicle: vehicle.cycle_prototype(1))
+	proto_row.add_child(next_b)
+	tl_v.add_child(proto_row)
+
+	_proto_tag_lbl = Label.new()
+	_proto_tag_lbl.text = "AWD — Viscous 1.1:1"
+	_proto_tag_lbl.add_theme_font_size_override("font_size", 11)
+	_proto_tag_lbl.modulate = Color(0.62, 0.88, 1.0)
+	tl_v.add_child(_proto_tag_lbl)
+
 	var v_row := HBoxContainer.new()
-	var v_names: Array[String] = ["[8] Borealis (AWD)", "[9] Minami (FWD)", "[0] Sutter (RWD)"]
+	var v_names: Array[String] = ["[8] AWD", "[9] FWD", "[0] RWD"]
 	for i in range(v_names.size()):
 		var b := Button.new()
 		b.text = v_names[i]
@@ -177,22 +209,58 @@ func _build_ui() -> void:
 
 	var act_row2 := HBoxContainer.new()
 	var walk_btn := Button.new()
-	walk_btn.text = "[G] Exit/Enter"
-	walk_btn.pressed.connect(func(): if mode_manager: mode_manager.toggle_driving_on_foot())
+	walk_btn.text = "[G] Exit"
+	walk_btn.pressed.connect(func():
+		if ui_audio: ui_audio.play_switch()
+		if mode_manager: mode_manager.toggle_driving_on_foot()
+	)
 	act_row2.add_child(walk_btn)
 	var cam_btn := Button.new()
 	cam_btn.text = "[C] Cam"
-	cam_btn.pressed.connect(func(): if camera_director: camera_director.cycle_drive_camera())
+	cam_btn.pressed.connect(func():
+		if ui_audio: ui_audio.play_click()
+		if camera_director: camera_director.cycle_drive_camera()
+	)
 	act_row2.add_child(cam_btn)
 	var wr_btn := Button.new()
 	wr_btn.text = "[F2] Wrench"
-	wr_btn.pressed.connect(func(): if mode_manager: mode_manager.open_wrenching())
+	wr_btn.pressed.connect(func():
+		if ui_audio: ui_audio.play_menu(true)
+		if mode_manager: mode_manager.open_wrenching()
+	)
 	act_row2.add_child(wr_btn)
 	var sp_btn := Button.new()
 	sp_btn.text = "[F3] Dale"
-	sp_btn.pressed.connect(func(): if mode_manager: mode_manager.open_social_dialogue())
+	sp_btn.pressed.connect(func():
+		if ui_audio: ui_audio.play_menu(true)
+		if mode_manager: mode_manager.open_social_dialogue()
+	)
 	act_row2.add_child(sp_btn)
 	tl_v.add_child(act_row2)
+
+	var act_row3 := HBoxContainer.new()
+	_map_btn = Button.new()
+	_map_btn.text = "[F4] Map: Nevada City"
+	_map_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_map_btn.pressed.connect(func():
+		if main_controller and main_controller.has_method("toggle_map"):
+			main_controller.toggle_map()
+	)
+	act_row3.add_child(_map_btn)
+	_mute_btn = Button.new()
+	_mute_btn.text = "[M] Audio: ON"
+	_mute_btn.pressed.connect(func():
+		if ui_audio != null:
+			update_mute_button_label(ui_audio.toggle_mute())
+	)
+	act_row3.add_child(_mute_btn)
+	tl_v.add_child(act_row3)
+
+	_loc_lbl = Label.new()
+	_loc_lbl.text = "Elev 2,473 ft  |  Nevada City"
+	_loc_lbl.add_theme_font_size_override("font_size", 11)
+	_loc_lbl.modulate = Color(0.85, 0.92, 0.78)
+	tl_v.add_child(_loc_lbl)
 
 	# --- TOP RIGHT: Mode, Cash/Bills, Vitals, Beer/Coffee ---
 	var tr := PanelContainer.new()
@@ -548,8 +616,44 @@ func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 		_mode_badge.text = "MODE: " + mode_manager.get_mode_label()
 
 
+func update_map_button_label(map_id: String) -> void:
+	if _map_btn != null:
+		_map_btn.text = "[F4] Map: Proving Ground" if map_id == "test_strip" else "[F4] Map: Nevada City"
+
+
+func update_location_label(text: String) -> void:
+	if _loc_lbl != null:
+		_loc_lbl.text = text
+
+
+func update_mute_button_label(muted: bool) -> void:
+	if _mute_btn != null:
+		_mute_btn.text = "[M] Audio: OFF" if muted else "[M] Audio: ON"
+
+
 func _on_preset_changed(_t: String, _d: String, _l: bool) -> void:
 	_refresh_buttons()
+
+
+func _on_prototype_changed(proto_idx: int, proto: VehiclePrototypeResource) -> void:
+	if _proto_picker != null and _proto_picker.item_count > proto_idx:
+		_proto_picker.select(proto_idx)
+	if _proto_tag_lbl != null and proto != null:
+		_proto_tag_lbl.text = "%s  |  %.0f kg  |  %s" % [proto.category_tag, proto.mass_kg, proto.flavor_blurb.left(46)]
+	_refresh_buttons()
+
+
+func _populate_prototype_picker() -> void:
+	if _proto_picker == null or vehicle == null:
+		return
+	_proto_picker.clear()
+	for i in range(vehicle.prototypes.size()):
+		var p: VehiclePrototypeResource = vehicle.prototypes[i]
+		_proto_picker.add_item("%d. %s" % [i + 1, p.display_name], i)
+	if _proto_picker.item_count > vehicle.active_prototype_idx:
+		_proto_picker.select(vehicle.active_prototype_idx)
+	if _proto_tag_lbl != null and vehicle.active_prototype != null:
+		_proto_tag_lbl.text = "%s  |  %.0f kg" % [vehicle.active_prototype.category_tag, vehicle.active_prototype.mass_kg]
 
 
 func _refresh_buttons() -> void:

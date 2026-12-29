@@ -10,7 +10,8 @@ extends Resource
 @export var grip_slush: float = 0.42
 @export var grip_mud: float = 0.38
 @export var grip_snow: float = 0.32
-@export var grip_ice: float = 0.45
+@export var grip_ice: float = 0.58
+@export var grip_dirt: float = 0.90
 @export var peak_slip_ratio: float = 0.14
 @export var peak_slip_angle_deg: float = 8.5
 @export_range(0.1, 0.7) var tread_void_ratio: float = 0.22
@@ -32,5 +33,7 @@ func get_grip_multiplier(surface_type: int) -> float:
 			return grip_snow
 		SurfaceMaterialResource.SurfaceType.BLACK_ICE:
 			return grip_ice
+		SurfaceMaterialResource.SurfaceType.DIRT_GRAVEL:
+			return grip_dirt
 		_:
 			return grip_dry

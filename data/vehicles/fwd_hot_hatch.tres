@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="VehiclePrototypeResource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/data/vehicle_prototype_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/engine_spec_resource.gd" id="2"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="3"]
+[ext_resource type="Script" path="res://src/data/suspension_spec_resource.gd" id="4"]
+
+[sub_resource type="Resource" id="EngineSpec"]
+script = ExtResource("2")
+peak_torque_nm = 275.0
+peak_torque_rpm = 4200.0
+redline_rpm = 7400.0
+idle_rpm = 880.0
+is_turbo = true
+boost_threshold_rpm = 2700.0
+exhaust_pitch = 1.2
+
+[sub_resource type="Resource" id="DrivetrainSpec"]
+script = ExtResource("3")
+drive_layout = 1
+diff_type = 3
+front_final_drive = 4.11
+transfer_drop_ratio = 1.0
+rear_final_drive = 0.0
+diff_housing = 0
+axle_interface = 0
+base_torque_split_front = 1.0
+viscous_locking_coeff = 22.0
+max_lock_torque_nm = 380.0
+front_lsd_bias_ratio = 2.8
+rear_lsd_bias_ratio = 1.0
+active_lock_controllable = false
+unlock_on_handbrake = false
+torque_steer_factor = 0.28
+
+[sub_resource type="Resource" id="SuspensionSpec"]
+script = ExtResource("4")
+spring_rate_n_m = 34000.0
+bump_damping_ns_m = 3800.0
+rebound_damping_ns_m = 5100.0
+rest_length_m = 0.37
+max_travel_m = 0.19
+ride_height_delta_mm = -20.0
+anti_roll_stiffness = 13500.0
+recommended_tags = Array[StringName]([])
+
+[resource]
+script = ExtResource("1")
+id = &"fwd_hot_hatch"
+display_name = "Minami RS-T '01"
+category_tag = "FWD Car — Helical LSD"
+flavor_blurb = "Turbocharged pocket rocket with a helical front LSD. Claws out of hairpins with lively torque steer."
+mass_kg = 1160.0
+center_of_mass = Vector3(0, -0.1, -0.4)
+track_half_x = 0.79
+wheelbase_half_z = 1.22
+wheel_mount_y = 0.16
+max_steer_low_deg = 35.0
+max_steer_high_deg = 15.0
+aero_drag_coeff = 0.4
+countersteer_assist = 0.24
+engine_spec = SubResource("EngineSpec")
+drivetrain_spec = SubResource("DrivetrainSpec")
+suspension_spec = SubResource("SuspensionSpec")
+default_tire_idx = 0
+body_scene_path = "res://scenes/vehicles/fwd_hot_hatch_body.tscn"

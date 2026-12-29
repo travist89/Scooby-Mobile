@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SurfaceMaterialResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_material_resource.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+surface_type = 6
+display_name = "Dirt / Gravel"
+base_mu_long = 0.74
+base_mu_lat = 0.6
+rolling_resistance = 0.026
+viscous_drag_coeff = 3.0
+lateral_rut_pull = 55.0
+hydroplane_susceptibility = 0.0
+peak_slip_angle_scale = 1.48
+slip_falloff = 0.1
+fluid_depth_m = 0.0
+debug_color = Color(0.54, 0.42, 0.3, 1)

@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="VehiclePrototypeResource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/data/vehicle_prototype_resource.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/engine_spec_resource.gd" id="2"]
+[ext_resource type="Script" path="res://src/data/drivetrain_spec_resource.gd" id="3"]
+[ext_resource type="Script" path="res://src/data/suspension_spec_resource.gd" id="4"]
+
+[sub_resource type="Resource" id="EngineSpec"]
+script = ExtResource("2")
+peak_torque_nm = 390.0
+peak_torque_rpm = 4100.0
+redline_rpm = 7400.0
+idle_rpm = 880.0
+is_turbo = true
+boost_threshold_rpm = 2750.0
+exhaust_pitch = 0.92
+
+[sub_resource type="Resource" id="DrivetrainSpec"]
+script = ExtResource("3")
+drive_layout = 0
+diff_type = 2
+front_final_drive = 3.9
+transfer_drop_ratio = 1.0
+rear_final_drive = 3.9
+diff_housing = 2
+axle_interface = 3
+base_torque_split_front = 0.35
+viscous_locking_coeff = 48.0
+max_lock_torque_nm = 980.0
+front_lsd_bias_ratio = 2.8
+rear_lsd_bias_ratio = 3.2
+active_lock_controllable = true
+unlock_on_handbrake = true
+torque_steer_factor = 0.0
+
+[sub_resource type="Resource" id="SuspensionSpec"]
+script = ExtResource("4")
+spring_rate_n_m = 33500.0
+bump_damping_ns_m = 3800.0
+rebound_damping_ns_m = 5100.0
+rest_length_m = 0.39
+max_travel_m = 0.22
+ride_height_delta_mm = -10.0
+anti_roll_stiffness = 13200.0
+recommended_tags = Array[StringName]([])
+
+[resource]
+script = ExtResource("1")
+id = &"awd_active_lock_rally"
+display_name = "Hoshino Borealis RS-6 '05"
+category_tag = "AWD — Active Lock 35:65"
+flavor_blurb = "Stage-ready 6-speed beast with adjustable 35:65 planetary center lock, helical LSDs, and handbrake auto-unlock."
+mass_kg = 1410.0
+center_of_mass = Vector3(0, -0.18, -0.1)
+track_half_x = 0.84
+wheelbase_half_z = 1.29
+wheel_mount_y = 0.16
+max_steer_low_deg = 35.0
+max_steer_high_deg = 15.0
+aero_drag_coeff = 0.46
+countersteer_assist = 0.3
+engine_spec = SubResource("EngineSpec")
+drivetrain_spec = SubResource("DrivetrainSpec")
+suspension_spec = SubResource("SuspensionSpec")
+default_tire_idx = 2
+body_scene_path = "res://scenes/vehicles/awd_active_lock_rally_body.tscn"

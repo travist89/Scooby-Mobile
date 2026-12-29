@@ -1,0 +1,26 @@
+{
+  "name": "Nevada City, CA (5-Mile Radius, v2)",
+  "origin_lat": 39.2616,
+  "origin_lon": -121.0161,
+  "origin_elev_m": 753.7,
+  "half_extent_m": 8000.0,
+  "grid_size": 2049,
+  "cell_size_m": 7.8125,
+  "chunks_per_axis": 16,
+  "chunk_cells": 128,
+  "chunk_size_m": 1000.0,
+  "snow_elev_real_m": 960.0,
+  "min_elev_rel_m": -434.01,
+  "max_elev_rel_m": 438.7,
+  "relief_m": 872.71,
+  "road_count": 1985,
+  "building_count": 2057,
+  "non_empty_chunks": 250,
+  "spawn": {
+    "x": -2.93,
+    "y": -5.47,
+    "z": -47.89,
+    "yaw": 1.6003,
+    "road_name": "Broad Street"
+  }
+}
